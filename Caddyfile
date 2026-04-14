@@ -1,0 +1,10 @@
+:9000 {
+    log {
+        output stdout
+        level DEBUG
+    }
+    handle /api/v1/* {
+        uri strip_prefix /api/v1
+        reverse_proxy localhost:8000
+    }
+}
