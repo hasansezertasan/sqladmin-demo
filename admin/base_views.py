@@ -1,9 +1,6 @@
 from fastapi import Request
 from fastapi.responses import JSONResponse
-from sqladmin import BaseView, ModelView, expose
-
-from db import *
-from wtforms.validators import UUID
+from sqladmin import BaseView, expose
 
 
 class UserCountStatisticsView(BaseView):
@@ -53,53 +50,3 @@ class SendMailView(BaseView):
     @expose("/report/send_mail", methods=["POST"])
     async def send_mail(self, request: Request):
         return JSONResponse({"message": "Emails sent successfully"}, status_code=200)
-
-
-class UserAdmin(ModelView, model=User):
-    category = "User Management"
-
-    column_list = User.__table__.columns.keys()
-    form_include_pk = True
-    # can_edit = False
-
-    form_widget_args = {
-        "uuid": {"readonly": True},
-    }
-
-
-class AuthorAdmin(ModelView, model=Author):
-    column_list = Author.__table__.columns.keys()
-    column_searchable_list = [Author.first_name, Author.last_name]
-    column_sortable_list = [Author.id, Author.first_name, Author.last_name]
-
-
-class BookAdmin(ModelView, model=Book):
-    column_list = [Book.id, Book.title, Book.year, Book.author]
-    column_searchable_list = [Book.title, "author.last_name"]
-    column_sortable_list = [Book.id, Book.title, Book.year]
-
-    form_ajax_refs = {
-        "author": {
-            "fields": ["first_name"],
-            "page_size": 10,
-        }
-    }
-
-    async def on_model_change(self, data, model, is_created, request):
-        print(data)
-        return await super().on_model_change(data, model, is_created, request)
-
-
-class PersonWithDateTimeAdmin(ModelView, model=PersonWithDateTime):
-    column_list = PersonWithDateTime.__table__.columns.keys()
-    form_include_pk = True
-
-
-class MappedUserAdmin(ModelView, model=MappedUser):
-    column_list = MappedUser.__table__.columns.keys()
-    form_include_pk = True
-
-
-class ExtraModelAdmin(ModelView, model=ExtraModel):
-    column_list = ExtraModel.__table__.columns.keys()
-    form_include_pk = True

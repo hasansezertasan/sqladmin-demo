@@ -7,13 +7,10 @@ requires-python = ">=3.10"
 dependencies = [
     "fastapi[standard]>=0.128.0",
     "proxy-py>=2.4.10",
-    "sqladmin",
+    "sqladmin[full]>=0.25.0",
     "sqlalchemy>=2.0.45",
 ]
 
 [tool.uv.build-backend]
 module-name = ""
 module-root = ""
-
-[tool.uv.sources]
-sqladmin = { path = "../sqladmin" }

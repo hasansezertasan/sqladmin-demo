@@ -1,0 +1,24 @@
+{% extends "sqladmin_original/list.html" %}
+
+{% block model_menu_bar %}
+<div class="ms-3 d-inline-block">
+    <a href="#" class="btn btn-danger">
+        Useless button
+    </a>
+</div>
+
+{{ super() }}
+{% endblock %}
+
+{% block model_list_table %}
+
+<div class="px-4 py-2">
+    <h3>Custom template part</h3>
+    <p>This is a custom template part that can be overridden in the child template.</p>
+    <p>All entries can be edited, viewed only by owner and superuser</p>
+    <p>All entries can be deleted only by superuser</p>
+    <p><b>Entries cannot be exported by anyone</b></p>
+</div>
+
+{{ super() }}
+{% endblock %}

@@ -1,22 +1,32 @@
-import dataclasses
-
-from sqlalchemy import JSON, Column, DateTime, ForeignKey, Integer, String, create_engine
-from sqlalchemy.orm import (
-    DeclarativeBase,
-    MappedAsDataclass,
-    declarative_base,
-    relationship,
-    sessionmaker,
-    Mapped,
-    mapped_column,
-)
+from datetime import date, datetime
+from decimal import Decimal
+from enum import Enum as PyEnum
+from typing import Optional
 from uuid import UUID as PyUUID
 from uuid import uuid4
 
-from sqlalchemy.dialects.postgresql import JSON, UUID
-
+from sqlalchemy import (
+    JSON,
+    Enum,
+    ForeignKey,
+    Integer,
+    String,
+    create_engine,
+)
+from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.orm import (
+    DeclarativeBase,
+    Mapped,
+    MappedAsDataclass,
+    declarative_base,
+    mapped_column,
+    relationship,
+    sessionmaker,
+)
 
 Base = declarative_base()
+
+
 class MappedBase(MappedAsDataclass, DeclarativeBase):
     pass
 
@@ -33,46 +43,14 @@ class User(Base):
 
     uuid: Mapped[PyUUID] = mapped_column(UUID, primary_key=True, default=uuid4)
     name: Mapped[str]
+    password: Mapped[str]
+
+    @property
+    def is_superadmin(self) -> bool:
+        return self.name == "superadmin"
 
     def __str__(self) -> str:
-        return f"User {self.uuid}"
-
-
-class Author(Base):
-    __tablename__ = "authors"
-
-    id = Column(Integer, primary_key=True)
-
-    first_name = Column(String)
-    last_name = Column(String)
-
-    books = relationship("Book", back_populates="author")
-
-    def __str__(self):
-        return f"{self.first_name} {self.last_name}"
-
-
-class Book(Base):
-    __tablename__ = "books"
-
-    id = Column(Integer, primary_key=True)
-    title = Column(String, nullable=False)
-    year = Column(Integer)
-    author_id = Column(Integer, ForeignKey("authors.id"), nullable=False)
-    data = Column(String)
-
-    author = relationship("Author", back_populates="books")
-
-    def __str__(self):
-        return self.title
-
-
-class PersonWithDateTime(Base):
-    __tablename__ = "users_with_datetime"
-
-    member_id = Column(Integer, primary_key=True)
-    version = Column(String, primary_key=True)
-    date = Column(DateTime, primary_key=True)
+        return self.name
 
 
 class MappedUser(MappedBase):
@@ -81,17 +59,104 @@ class MappedUser(MappedBase):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, init=False)
     name: Mapped[str] = mapped_column(String(length=16), init=True)
     email: Mapped[str] = mapped_column(String, unique=True)
+    is_superuser: Mapped[bool] = mapped_column(default=False)
 
-class ExtraModel(Base):
-    __tablename__ = "extra_model"
 
-    id = Column(Integer, primary_key=True)
-    name = Column(String)
-    extra: Mapped[dict[any, any]] = mapped_column(JSON)
+class Author(Base):
+    __tablename__ = "authors"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    full_name: Mapped[str]
+
+    books: Mapped[list["Book"]] = relationship(
+        "Book",
+        back_populates="author",
+    )
+
+    # For testing AJAX references in forms
+    ajax_books: Mapped[list["Book"]] = relationship(
+        "Book",
+        back_populates="ajax_author",
+    )
+
+    def __str__(self) -> str:
+        return self.full_name
+
+
+class Book(Base):
+    __tablename__ = "books"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    title: Mapped[str]
+    year: Mapped[int]
+
+    author_id: Mapped[int] = mapped_column(ForeignKey("authors.id"))
+    author: Mapped["Author"] = relationship(
+        "Author",
+        back_populates="books",
+        foreign_keys=[author_id],
+    )
+
+    ajax_author: Mapped["Author"] = relationship(
+        "Author",
+        back_populates="ajax_books",
+        foreign_keys=[author_id],
+        overlaps="author,books",
+    )
+
+    def __str__(self) -> str:
+        return f"{self.title} ({self.year})"
+
+
+class Type(str, PyEnum):
+    TYPE_A = "Type A"
+    TYPE_B = "Type B"
+    TYPE_C = "Type C"
+
+
+class AllFeaturesModel(Base):
+    __tablename__ = "all_features"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str]
+    type: Mapped[str]
+    enum_type: Mapped[Type] = mapped_column(Enum(Type))
+    password: Mapped[Optional[str]]
+    is_active: Mapped[bool]
+    int_value: Mapped[int]
+    float_value: Mapped[Decimal]
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.uuid"))
+    user: Mapped[User] = relationship("User")
+
+    data: Mapped[dict] = mapped_column(JSON)
+    posted_at: Mapped[date]
+    created_at: Mapped[datetime]
+
+
+class NonCreatableAllFeaturesModel(AllFeaturesModel):
+    pass
+
+
+class NonEditableAllFeaturesModel(AllFeaturesModel):
+    pass
+
+
+class NonDeletableAllFeaturesModel(AllFeaturesModel):
+    pass
+
+
+class NonViewableAllFeaturesModel(AllFeaturesModel):
+    pass
+
+
+class NonExportableAllFeaturesModel(AllFeaturesModel):
+    pass
+
+
+class CustomTemplateAllFeaturesModel(AllFeaturesModel):
+    pass
 
 
 Base.metadata.create_all(engine)  # Create tables
 MappedBase.metadata.create_all(engine)  # Create tables for mapped base
-
-print(dataclasses.is_dataclass(User))  # True
-print(dataclasses.is_dataclass(MappedUser))  # True
