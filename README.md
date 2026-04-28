@@ -7,14 +7,17 @@ This app is for demo purposes and shows all functionalities of [`sqladmin`](http
 ### Superadmin
 
 username: superadmin
+
 password: superadmin
 
 ### Admin
 
 username: admin
+
 password: admin
 
 ### User
 
 username: user
+
 password: user
