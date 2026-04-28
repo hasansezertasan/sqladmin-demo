@@ -66,6 +66,7 @@ class BookAdmin(ModelView, model=Book):
 
 
 class MappedUserAdmin(ModelView, model=MappedUser):
+    category = "User Management"
     column_list = MappedUser.__table__.columns.keys()
     form_include_pk = True
 

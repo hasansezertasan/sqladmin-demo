@@ -1,0 +1,69 @@
+{% extends "sqladmin_original/layout.html" %}
+
+{% block head_css %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('admin:custom-statics', path='css/graph.css') }}">
+{% endblock %}
+
+{% block tail_js %}
+{{ super() }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('admin:custom-statics', path='js/graph.js') }}"></script>
+{% endblock %}
+
+{% block content %}
+
+<div id="loading">
+    <div class="spinner"></div>
+    Loading stats…
+</div>
+
+<header>
+    <h1>AllFeatures Statistics</h1>
+    <p>Live data from all_features table</p>
+</header>
+
+
+<div class="kpi-row">
+    <div class="kpi">
+        <div class="label">Total Records</div>
+        <div class="value" id="kpi-total">—</div>
+    </div>
+    <div class="kpi">
+        <div class="label">Active</div>
+        <div class="value" id="kpi-active">—</div>
+    </div>
+    <div class="kpi">
+        <div class="label">Avg Float</div>
+        <div class="value" id="kpi-float">—</div>
+    </div>
+    <div class="kpi">
+        <div class="label">Avg Int</div>
+        <div class="value" id="kpi-int">—</div>
+    </div>
+</div>
+
+<div class="grid">
+    <div class="card">
+        <div class="card-title"><span></span>Records by Type</div>
+        <canvas id="barType"></canvas>
+    </div>
+    <div class="card">
+        <div class="card-title"><span style="background:var(--accent3)"></span>Enum Distribution</div>
+        <canvas id="pieEnum"></canvas>
+    </div>
+    <div class="card">
+        <div class="card-title"><span style="background:var(--accent2)"></span>Active vs Inactive</div>
+        <canvas id="doughnutActive"></canvas>
+    </div>
+    <div class="card">
+        <div class="card-title"><span style="background:var(--accent4)"></span>Float Value Distribution</div>
+        <canvas id="barFloat"></canvas>
+    </div>
+    <div class="card full">
+        <div class="card-title"><span style="background:var(--accent3)"></span>Records Created Over Time</div>
+        <canvas id="lineCreated"></canvas>
+    </div>
+</div>
+
+{% endblock %}
