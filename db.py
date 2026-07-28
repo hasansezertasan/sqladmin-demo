@@ -78,6 +78,7 @@ class Author(Base):
     ajax_books: Mapped[list["Book"]] = relationship(
         "Book",
         back_populates="ajax_author",
+        overlaps="books",
     )
 
     def __str__(self) -> str:
@@ -96,6 +97,7 @@ class Book(Base):
         "Author",
         back_populates="books",
         foreign_keys=[author_id],
+        overlaps="ajax_books",
     )
 
     ajax_author: Mapped["Author"] = relationship(

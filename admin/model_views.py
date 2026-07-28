@@ -1,5 +1,7 @@
 import os
 
+import datetime
+
 import wtforms
 from fastapi import Request
 from sqladmin import ModelView
@@ -133,6 +135,14 @@ class AllFeaturesAdmin(ModelView, model=AllFeaturesModel):
     columns_details_exclude_list = ["user_id"]
     column_formatters_detail = {
         "is_active": lambda v, m: v.is_active and "✅" or "❌",
+    }
+    # Per-TYPE formatters for the details page (#999). Applied by value type,
+    # so every date/datetime column is formatted without listing each one.
+    column_type_formatters_detail = {
+        type(None): lambda v: "",
+        bool: lambda v: "✅" if v else "❌",
+        datetime.datetime: lambda v: v.strftime("%B %d, %Y at %H:%M"),
+        datetime.date: lambda v: v.strftime("%B %d, %Y"),
     }
 
     # Pagination options
