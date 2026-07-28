@@ -11,6 +11,7 @@ from sqlalchemy import (
     ForeignKey,
     Integer,
     String,
+    Text,
     create_engine,
 )
 from sqlalchemy.dialects.postgresql import UUID
@@ -156,6 +157,37 @@ class NonExportableAllFeaturesModel(AllFeaturesModel):
 
 class CustomTemplateAllFeaturesModel(AllFeaturesModel):
     pass
+
+
+class Article(Base):
+    """Demo model for recent form features: rich-text editor + auto-resizing
+    textarea with a character counter."""
+
+    __tablename__ = "articles"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    title: Mapped[str]
+    summary: Mapped[str] = mapped_column(Text)  # auto-resizing textarea
+    content: Mapped[str] = mapped_column(Text)  # rich text (WYSIWYG) editor
+
+    def __str__(self) -> str:
+        return self.title
+
+
+class EditorShowcase(Base):
+    """One column per shipped rich-text editor, to showcase all of them."""
+
+    __tablename__ = "editor_showcase"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    title: Mapped[str]
+    ckeditor: Mapped[str] = mapped_column(Text)
+    tinymce: Mapped[str] = mapped_column(Text)
+    quill: Mapped[str] = mapped_column(Text)
+    summernote: Mapped[str] = mapped_column(Text)
+
+    def __str__(self) -> str:
+        return self.title
 
 
 Base.metadata.create_all(engine)  # Create tables

@@ -1,6 +1,15 @@
+import os
+
 import wtforms
 from fastapi import Request
 from sqladmin import ModelView
+from sqladmin.editors import (
+    CKEditor5Field,
+    QuillField,
+    SummernoteField,
+    TinyMCEField,
+)
+from sqladmin.fields import TextAreaField
 from sqladmin.filters import (
     AllUniqueStringValuesFilter,
     BooleanFilter,
@@ -13,8 +22,10 @@ from sqlalchemy.orm import selectinload
 from admin.auth import get_user_by_session
 from db import (
     AllFeaturesModel,
+    Article,
     Author,
     Book,
+    EditorShowcase,
     MappedUser,
     NonCreatableAllFeaturesModel,
     NonDeletableAllFeaturesModel,
@@ -29,6 +40,7 @@ from db import (
 class UserAdmin(ModelView, model=User):
     category = "User Management"
     form_include_pk = True
+    can_import = True
 
     column_list = [User.uuid, User.name]
 
@@ -190,8 +202,10 @@ class AllFeaturesAdmin(ModelView, model=AllFeaturesModel):
 
         return user.is_superadmin
 
-    async def check_can_create(self, request: Request, obj: AllFeaturesModel) -> bool:
-        return True
+    async def check_can_create(self, request: Request) -> bool:
+        # Recent sqladmin: create has no object yet, so the hook takes only
+        # the request. Return can_create (or your own per-request rule).
+        return self.can_create
 
 
 class NonCreatableAllFeaturesAdmin(
@@ -234,3 +248,59 @@ class NonViewableAllFeaturesAdmin(AllFeaturesAdmin, model=NonViewableAllFeatures
     can_view_details = False
     can_edit = False
     list_template = "sqladmin/non_viewable_all_features_list.html"
+
+
+class ArticleAdmin(ModelView, model=Article):
+    """Demonstrates recent form-field features:
+
+    * ``summary`` uses SQLAdmin's auto-resizing ``TextAreaField`` with a live
+      character counter (#1083).
+    * ``content`` uses the CKEditor 5 rich-text (WYSIWYG) editor via
+      ``form_overrides`` (assets load automatically from CDN).
+    """
+
+    category = "Content"
+    icon = "fa-solid fa-newspaper"
+
+    column_list = [Article.id, Article.title]
+    column_searchable_list = [Article.title]
+
+    form_overrides = {
+        "summary": TextAreaField,  # auto-resizing textarea + character counter
+        "content": CKEditor5Field,  # rich text WYSIWYG editor
+    }
+    form_args = {
+        "summary": {"enable_autoresize": True, "show_chars_count": True},
+        "content": {"min_height": 300},
+    }
+
+
+class EditorShowcaseAdmin(ModelView, model=EditorShowcase):
+    """Every shipped rich-text editor enabled at once, one per column.
+
+    Each editor is applied through ``form_overrides``; its CSS/JS assets load
+    automatically from CDN and a library shared by several fields loads only
+    once.
+    """
+
+    category = "Content"
+    icon = "fa-solid fa-pen-nib"
+    name_plural = "Editor Showcase"
+
+    column_list = [EditorShowcase.id, EditorShowcase.title]
+
+    form_overrides = {
+        "ckeditor": CKEditor5Field,
+        "tinymce": TinyMCEField,
+        "quill": QuillField,
+        "summernote": SummernoteField,
+    }
+    form_args = {
+        "ckeditor": {"min_height": 250},
+        "tinymce": {
+            "api_key": os.getenv("TINYMCE_API_KEY", "no-api-key"),
+            "min_height": 250,
+        },
+        "quill": {"theme": "snow", "min_height": 250},
+        "summernote": {"min_height": 250},
+    }
